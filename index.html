@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PitchCraft - AI Startup Partner</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4bb543;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+        
+        .nav-link {
+            font-weight: 500;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            transform: translateY(-2px);
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 100px 0;
+            text-align: center;
+        }
+        
+        .hero-section h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        
+        .hero-section p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 30px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            border: none;
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-outline-light {
+            border: 2px solid white;
+            color: white;
+            padding: 10px 25px;
+            font-weight: 600;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-light:hover {
+            background-color: white;
+            color: var(--primary);
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 4px;
+            background: var(--accent);
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            height: 100%;
+            text-align: center;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        
+        .auth-container {
+            max-width: 450px;
+            margin: 80px auto;
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-control {
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid #e1e5ee;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        }
+        
+        .dashboard-container {
+            padding: 40px 0;
+        }
+        
+        .pitch-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .pitch-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .pitch-form {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+        
+        .language-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+        
+        .language-btn {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            border-radius: 20px;
+            padding: 5px 15px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .language-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .result-item {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        footer {
+            background: linear-gradient(135deg, var(--secondary), #2a0a7a);
+            color: white;
+            padding: 60px 0 30px;
+            margin-top: 80px;
+        }
+        
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .hero-section h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero-section {
+                padding: 70px 0;
+            }
+            
+            .auth-container {
+                margin: 40px 20px;
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">PitchCraft</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#features">Features</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#how-it-works">How It Works</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav" id="authButtons">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="loginBtn">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-outline-light" href="#" id="registerBtn">Sign Up</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav" id="userMenu" style="display: none;">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <div class="user-avatar" id="userAvatar">U</div>
+                            <span id="userName">User</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="dashboard.html">Dashboard</a></li>
+                            <li><a class="dropdown-item" href="#" id="logoutBtn">Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section" id="home">
+        <div class="container">
+            <h1>Your AI Startup Partner</h1>
+            <p>Transform your startup idea into a compelling pitch in minutes with our AI-powered platform. Generate names, taglines, and complete pitch decks instantly.</p>
+            <a href="#pitchGenerator" class="btn btn-light btn-lg me-3">Generate Pitch</a>
+            <a href="#features" class="btn btn-outline-light btn-lg">Learn More</a>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-5" id="features">
+        <div class="container">
+            <h2 class="section-title">How PitchCraft Helps You</h2>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <h4>Creative Names & Taglines</h4>
+                        <p>Generate catchy startup names and compelling taglines that capture your vision.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-bullhorn"></i>
+                        </div>
+                        <h4>Elevator Pitches</h4>
+                        <p>Create concise and powerful elevator pitches that explain your idea in seconds.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h4>Target Audience</h4>
+                        <p>Define your ideal customer persona and target market with AI insights.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-laptop-code"></i>
+                        </div>
+                        <h4>Landing Page Content</h4>
+                        <p>Generate compelling copy for your website hero section and landing pages.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-palette"></i>
+                        </div>
+                        <h4>Design Suggestions</h4>
+                        <p>Get color palette and logo concept ideas that match your brand identity.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-download"></i>
+                        </div>
+                        <h4>Export & Share</h4>
+                        <p>Export your pitch as PDF or share it directly with investors and team members.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pitch Generator -->
+    <section class="py-5 bg-light" id="pitchGenerator">
+        <div class="container">
+            <h2 class="section-title">Generate Your Startup Pitch</h2>
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="pitch-form">
+                        <div class="language-toggle">
+                            <button class="language-btn active" id="englishBtn">English</button>
+                            <button class="language-btn" id="urduBtn">Roman Urdu</button>
+                        </div>
+                        <form id="pitchForm">
+                            <div class="mb-3">
+                                <label for="ideaDescription" class="form-label">Describe Your Startup Idea</label>
+                                <textarea class="form-control" id="ideaDescription" rows="4" placeholder="Example: I want to build an app that connects students with mentors..." required></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="industry" class="form-label">Industry</label>
+                                <select class="form-control" id="industry" required>
+                                    <option value="">Select Industry</option>
+                                    <option value="technology">Technology</option>
+                                    <option value="education">Education</option>
+                                    <option value="healthcare">Healthcare</option>
+                                    <option value="finance">Finance</option>
+                                    <option value="ecommerce">E-commerce</option>
+                                    <option value="entertainment">Entertainment</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="tone" class="form-label">Tone</label>
+                                <select class="form-control" id="tone" required>
+                                    <option value="professional">Professional</option>
+                                    <option value="casual">Casual</option>
+                                    <option value="enthusiastic">Enthusiastic</option>
+                                    <option value="visionary">Visionary</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Generate Pitch</button>
+                        </form>
+                        
+                        <div class="loading-spinner" id="loadingSpinner">
+                            <div class="spinner"></div>
+                            <p>AI is crafting your perfect pitch...</p>
+                        </div>
+                        
+                        <div class="result-card" id="resultCard">
+                            <h3 class="mb-4">Your Generated Pitch</h3>
+                            <div class="result-item">
+                                <h5>Startup Name</h5>
+                                <p id="resultName">MentorMate</p>
+                            </div>
+                            <div class="result-item">
+                                <h5>Tagline</h5>
+                                <p id="resultTagline">"Guidance Meets Growth."</p>
+                            </div>
+                            <div class="result-item">
+                                <h5>Elevator Pitch</h5>
+                                <p id="resultPitch">A platform connecting learners with industry mentors for personalized guidance and career growth.</p>
+                            </div>
+                            <div class="result-item">
+                                <h5>Target Audience</h5>
+                                <p id="resultAudience">Students and young professionals aged 18-30 seeking career guidance and mentorship.</p>
+                            </div>
+                            <div class="result-item">
+                                <h5>Landing Page Content</h5>
+                                <p id="resultLanding">Unlock your potential with personalized mentorship. Connect with industry experts who can guide you toward your career goals and help you navigate challenges.</p>
+                            </div>
+                            <div class="d-flex justify-content-between mt-4">
+                                <button class="btn btn-outline-primary" id="regenerateBtn">Regenerate</button>
+                                <button class="btn btn-primary" id="savePitchBtn">Save Pitch</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="py-5" id="how-it-works">
+        <div class="container">
+            <h2 class="section-title">How It Works</h2>
+            <div class="row">
+                <div class="col-lg-10 mx-auto">
+                    <div class="row g-4">
+                        <div class="col-md-4 text-center">
+                            <div class="mb-3">
+                                <span class="display-4 text-primary">1</span>
+                            </div>
+                            <h4>Describe Your Idea</h4>
+                            <p>Share your startup concept in simple words - what problem you're solving and for whom.</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="mb-3">
+                                <span class="display-4 text-primary">2</span>
+                            </div>
+                            <h4>AI Magic</h4>
+                            <p>Our AI analyzes your idea and generates creative names, taglines, and pitch content.</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="mb-3">
+                                <span class="display-4 text-primary">3</span>
+                            </div>
+                            <h4>Refine & Share</h4>
+                            <p>Review the generated content, make edits if needed, and save or share your pitch.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Auth Modals -->
+    <div class="modal fade" id="loginModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Login to PitchCraft</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="loginEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="loginEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="loginPassword" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="loginPassword" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Login</button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <p>Don't have an account? <a href="#" id="showRegister">Sign up</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="registerModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Create Your PitchCraft Account</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="registerForm">
+                        <div class="mb-3">
+                            <label for="registerName" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="registerName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="registerEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="registerEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="registerPassword" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="registerPassword" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Create Account</button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <p>Already have an account? <a href="#" id="showLogin">Login</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h4>PitchCraft</h4>
+                    <p>Your AI startup partner for creating compelling pitches that impress investors and accelerate your journey.</p>
+                </div>
+                <div class="col-md-2 mb-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#home" class="text-light">Home</a></li>
+                        <li><a href="#features" class="text-light">Features</a></li>
+                        <li><a href="#how-it-works" class="text-light">How It Works</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h5>Legal</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-light">Privacy Policy</a></li>
+                        <li><a href="#" class="text-light">Terms of Service</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h5>Connect</h5>
+                    <div class="d-flex">
+                        <a href="#" class="text-light me-3"><i class="fab fa-twitter fa-lg"></i></a>
+                        <a href="#" class="text-light me-3"><i class="fab fa-linkedin fa-lg"></i></a>
+                        <a href="#" class="text-light me-3"><i class="fab fa-instagram fa-lg"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center pt-4 border-top border-light">
+                <p>&copy; 2023 PitchCraft. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Firebase configuration
+       
+        const firebaseConfig = {
+  apiKey: "AIzaSyDaQV82hYClMdiA-PqBWuNfAh35gQGbCuY",
+  authDomain: "pitch-craft-b4c9a.firebaseapp.com",
+  projectId: "pitch-craft-b4c9a",
+  storageBucket: "pitch-craft-b4c9a.firebasestorage.app",
+  messagingSenderId: "392045285433",
+  appId: "1:392045285433:web:6cfe722bda63914964fde8",
+  measurementId: "G-TGQ7Y4JJ4Z"
+};
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // DOM Elements
+        const loginBtn = document.getElementById('loginBtn');
+        const registerBtn = document.getElementById('registerBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const authButtons = document.getElementById('authButtons');
+        const userMenu = document.getElementById('userMenu');
+        const userName = document.getElementById('userName');
+        const userAvatar = document.getElementById('userAvatar');
+        const loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+        const registerModal = new bootstrap.Modal(document.getElementById('registerModal'));
+        const showRegister = document.getElementById('showRegister');
+        const showLogin = document.getElementById('showLogin');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const pitchForm = document.getElementById('pitchForm');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const resultCard = document.getElementById('resultCard');
+        const savePitchBtn = document.getElementById('savePitchBtn');
+        const regenerateBtn = document.getElementById('regenerateBtn');
+        const englishBtn = document.getElementById('englishBtn');
+        const urduBtn = document.getElementById('urduBtn');
+
+        
+
+        // Event Listeners
+        loginBtn.addEventListener('click', () => loginModal.show());
+        registerBtn.addEventListener('click', () => registerModal.show());
+        showRegister.addEventListener('click', (e) => {
+            e.preventDefault();
+            loginModal.hide();
+            registerModal.show();
+        });
+        showLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            registerModal.hide();
+            loginModal.show();
+        });
+        logoutBtn.addEventListener('click', handleLogout);
+        loginForm.addEventListener('submit', handleLogin);
+        registerForm.addEventListener('submit', handleRegister);
+        pitchForm.addEventListener('submit', generatePitch);
+        savePitchBtn.addEventListener('click', savePitch);
+        regenerateBtn.addEventListener('click', () => {
+            resultCard.style.display = 'none';
+            pitchForm.reset();
+        });
+        englishBtn.addEventListener('click', () => toggleLanguage('english'));
+        urduBtn.addEventListener('click', () => toggleLanguage('urdu'));
+
+        // Language Toggle
+        function toggleLanguage(lang) {
+            if (lang === 'english') {
+                englishBtn.classList.add('active');
+                urduBtn.classList.remove('active');
+                document.getElementById('ideaDescription').placeholder = "Example: I want to build an app that connects students with mentors...";
+            } else {
+                urduBtn.classList.add('active');
+                englishBtn.classList.remove('active');
+                document.getElementById('ideaDescription').placeholder = "Misaal: Mein ek app banana chahta hun jo students ko mentors se connect kare...";
+            }
+        }
+
+        // Auth State Observer
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                // User is signed in
+                authButtons.style.display = 'none';
+                userMenu.style.display = 'flex';
+                userName.textContent = user.displayName || user.email.split('@')[0];
+                userAvatar.textContent = (user.displayName || user.email[0]).toUpperCase();
+            } else {
+                // User is signed out
+                authButtons.style.display = 'flex';
+                userMenu.style.display = 'none';
+            }
+        });
+
+        // Handle Login
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            auth.signInWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    loginModal.hide();
+                    loginForm.reset();
+                })
+                .catch((error) => {
+                    alert('Login failed: ' + error.message);
+                });
+        }
+
+        // Handle Register
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+
+            auth.createUserWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    // Update user profile
+                    return userCredential.user.updateProfile({
+                        displayName: name
+                    });
+                })
+                .then(() => {
+                    registerModal.hide();
+                    registerForm.reset();
+                })
+                .catch((error) => {
+                    alert('Registration failed: ' + error.message);
+                });
+        }
+
+        // Handle Logout
+        function handleLogout() {
+            auth.signOut()
+                .then(() => {
+                    console.log('User signed out');
+                })
+                .catch((error) => {
+                    console.error('Logout error:', error);
+                });
+        }
+
+        // Generate Pitch (Mock function - in real app, this would call an AI API)
+        function generatePitch(e) {
+            e.preventDefault();
+            
+            const idea = document.getElementById('ideaDescription').value;
+            const industry = document.getElementById('industry').value;
+            const tone = document.getElementById('tone').value;
+            
+            if (!idea) {
+                alert('Please describe your startup idea');
+                return;
+            }
+            
+            // Show loading spinner
+            loadingSpinner.style.display = 'block';
+            resultCard.style.display = 'none';
+            
+            // Simulate API call delay
+            setTimeout(() => {
+                // Mock response based on input
+                const responses = {
+                    name: generateName(idea, industry),
+                    tagline: generateTagline(idea, tone),
+                    pitch: generatePitchText(idea, industry),
+                    audience: generateAudience(idea, industry),
+                    landing: generateLandingContent(idea, tone)
+                };
+                
+                // Display results
+                document.getElementById('resultName').textContent = responses.name;
+                document.getElementById('resultTagline').textContent = responses.tagline;
+                document.getElementById('resultPitch').textContent = responses.pitch;
+                document.getElementById('resultAudience').textContent = responses.audience;
+                document.getElementById('resultLanding').textContent = responses.landing;
+                
+                // Hide loading and show results
+                loadingSpinner.style.display = 'none';
+                resultCard.style.display = 'block';
+                
+                // Scroll to results
+                resultCard.scrollIntoView({ behavior: 'smooth' });
+            }, 2000);
+        }
+
+        // Mock generation functions (in a real app, these would be handled by AI)
+        function generateName(idea, industry) {
+            const names = [
+                "IdeaSpark", "NextGen Solutions", "Visionary Ventures", "InnovateHub",
+                "FuturePath", "DreamWeaver", "ProgressPoint", "Elevate Labs"
+            ];
+            return names[Math.floor(Math.random() * names.length)];
+        }
+
+        function generateTagline(idea, tone) {
+            const taglines = {
+                professional: [
+                    '"Driving Innovation Through Technology"',
+                    '"Transforming Ideas Into Reality"',
+                    '"Your Vision, Our Solution"'
+                ],
+                casual: [
+                    '"Making Awesome Stuff Happen"',
+                    '"Your Idea, Supercharged"',
+                    '"Building Cool Things Together"'
+                ],
+                enthusiastic: [
+                    '"Revolutionizing the Future, Today!"',
+                    '"Unleash Your Creative Potential!"',
+                    '"The Next Big Thing Starts Here!"'
+                ],
+                visionary: [
+                    '"Shaping Tomorrow\'s World"',
+                    '"Pioneering the Future of Innovation"',
+                    '"Building a Better World Through Technology"'
+                ]
+            };
+            
+            const options = taglines[tone] || taglines.professional;
+            return options[Math.floor(Math.random() * options.length)];
+        }
+
+        function generatePitchText(idea, industry) {
+            return `Our platform addresses the need for ${idea.toLowerCase()} by providing an innovative solution that connects users with the resources they need to succeed in the ${industry} industry.`;
+        }
+
+        function generateAudience(idea, industry) {
+            return `Our target audience includes professionals and enthusiasts in the ${industry} space who are looking for innovative solutions to common challenges.`;
+        }
+
+        function generateLandingContent(idea, tone) {
+            const contents = {
+                professional: `Discover how our innovative platform can transform your approach to ${idea.toLowerCase().substring(0, 30)}... with enterprise-grade solutions designed for maximum impact.`,
+                casual: `Ready to make ${idea.toLowerCase().substring(0, 30)}... easier and more fun? Our platform has everything you need to get started today!`,
+                enthusiastic: `Get ready to revolutionize how you handle ${idea.toLowerCase().substring(0, 30)}... with our cutting-edge platform that makes everything faster, smarter, and more efficient!`,
+                visionary: `Join us in reshaping the future of ${idea.toLowerCase().substring(0, 30)}... with a platform that pushes boundaries and unlocks new possibilities.`
+            };
+            
+            return contents[tone] || contents.professional;
+        }
+
+        // Save Pitch to Firestore
+        function savePitch() {
+            const user = auth.currentUser;
+            if (!user) {
+                alert('Please log in to save your pitch');
+                loginModal.show();
+                return;
+            }
+            
+            const pitchData = {
+                name: document.getElementById('resultName').textContent,
+                tagline: document.getElementById('resultTagline').textContent,
+                pitch: document.getElementById('resultPitch').textContent,
+                audience: document.getElementById('resultAudience').textContent,
+                landing: document.getElementById('resultLanding').textContent,
+                idea: document.getElementById('ideaDescription').value,
+                industry: document.getElementById('industry').value,
+                tone: document.getElementById('tone').value,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                userId: user.uid
+            };
+            
+            db.collection('pitches').add(pitchData)
+                .then(() => {
+                    alert('Pitch saved successfully!');
+                    savePitchBtn.textContent = 'Saved!';
+                    savePitchBtn.disabled = true;
+                })
+                .catch((error) => {
+                    alert('Error saving pitch: ' + error.message);
+                });
+        }
+    </script>
+</body>
+</html>
